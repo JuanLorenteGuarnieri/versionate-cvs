@@ -105,10 +105,11 @@ export function CVPreview({
   const { t } = useUILanguage();
   const resolved = resolveCV(db, cvVersionId);
   const template = templateOverride ?? resolved.template;
+  const version = db.cvVersions.find((v) => v.id === cvVersionId);
   // El idioma vive en la VERSIÓN, no en la template (a propósito — ver
   // model/types.ts, CVVersion.displayLanguage): la misma plantilla visual
   // puede reutilizarse para versiones en distintos idiomas del mismo CV.
-  const displayLanguage = db.cvVersions.find((v) => v.id === cvVersionId)?.displayLanguage;
+  const displayLanguage = version?.displayLanguage;
   const dateLocale = localeForDisplayLanguage(displayLanguage);
 
   // IMPORTANTE: el "no hay template válida" se comprueba MÁS ABAJO, después
@@ -121,6 +122,18 @@ export function CVPreview({
   // en SectionComposer.tsx). Por eso aquí los hooks usan `template?.` con
   // valores por defecto en vez de asumir que `template` existe.
   const sections = template ? getVisibleSections(resolved) : [];
+
+  // Keywords manuales que el usuario quiere insertar ocultas al final del
+  // documento al exportar a PDF (texto muy pequeño y transparente, sin
+  // afectar la composición visual ni añadir páginas). Se escriben separadas
+  // por coma en la pantalla de análisis ATS y se insertan literalmente, sin
+  // procesarlas con la comparación de la oferta (ver AtsScreen.tsx).
+  const manualHiddenKeywords = version?.metadata.manualHiddenKeywords ?? "";
+  const manualKeywordsArray = useMemo(
+    () => manualHiddenKeywords.split(",").map((k) => k.trim()).filter((k) => k.length > 0),
+    [manualHiddenKeywords]
+  );
+
   const blocks = useMemo(() => flattenSectionsToBlocks(sections), [sections]);
   const spacing = useMemo(
     () => computeBlockSpacing(blocks, template?.spacing.itemGap ?? 0, template?.spacing.sectionGap ?? 0),
@@ -345,9 +358,17 @@ export function CVPreview({
               </div>
             );
           })}
+          {/* Texto oculto dentro del ÚLTIMO page (posición absoluta, fondo del page)
+              para que no ocupe espacio de flujo ni fuerce una página extra al
+              imprimir, y se pinte por debajo del contenido (z-index -1). */}
+          {pageIndex === pagesToRender.length - 1 && manualKeywordsArray.length > 0 && (
+            <div className="cv-preview__hidden-keywords" aria-hidden="true">
+              {manualKeywordsArray.join(" ")}
+            </div>
+          )}
         </div>
       ))}
-    </div>
+  </div>
   );
 }
 

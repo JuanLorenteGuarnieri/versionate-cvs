@@ -67,6 +67,7 @@ export function Dashboard({ appStore, db }: { appStore: AppStore; db: AppDatabas
     if (versionExists) {
       return (
         <AtsScreen
+          appStore={appStore}
           db={db}
           cvVersionId={view.cvVersionId}
           onBack={() => setView(view.returnTo ?? { type: "home" })}
@@ -190,7 +191,7 @@ export function Dashboard({ appStore, db }: { appStore: AppStore; db: AppDatabas
         </div>
       </div>
 
-      <h2 className="dashboard__section-heading dashboard__section-heading--preserve-case">{t("cvsSection")}</h2>
+      <h2 className="dashboard__section-heading jl-section-title dashboard__section-heading--preserve-case">{t("cvsSection")}</h2>
       {db.cvProjects.length === 0 ? (
         <p className="empty-state">{t("noCvsYet")}</p>
       ) : (

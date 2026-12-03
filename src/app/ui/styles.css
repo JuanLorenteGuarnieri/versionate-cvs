@@ -1,19 +1,116 @@
-/* Paleta deliberada para una herramienta de trabajo, no una landing page:
-   gris azulado oscuro (ni negro puro ni el "cream" habitual) + un acento
-   teal apagado en vez del terracota/verde-neón por defecto. Sin capas de
-   decoración: la app existe para editar contenido, no para impresionar. */
+/* Tokens de marca (brandbook v2.1) sobre los que se asienta la app.
+   Colores oscuros por defecto; --jl-bg/* tienen su reflejo en
+   [data-theme="light"] más abajo. Los aliases legacy (--bg, --surface…)
+   se mantienen al final para que las reglas de componente existentes
+   sigan funcionando mientras se migran a --jl-*. */
+@import url("https://fonts.googleapis.com/css2?family=Encode+Sans:wdth,wght@75..125,300..800&family=Source+Code+Pro:wght@300..700&display=swap");
+
 :root {
-  --bg: #14161a;
-  --surface: #1c1f24;
-  --surface-hover: #23262c;
-  --border: #2a2e35;
-  --text: #e8e9ea;
-  --text-muted: #9aa0a8;
-  --accent: #4f8a8b;
-  --accent-strong: #6fb1b2;
-  --danger: #e0796b;
-  --radius: 8px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  /* Color — escala de luz (brandbook) */
+  --jl-void:             #05070D;
+  --jl-abyss:            #0B1124;
+  --jl-deep:             #141C3A;
+  --jl-indigo:           #223060;
+  --jl-lumen:            #4F6BD6;
+  --jl-periwinkle:       #9DB4EC;
+  --jl-halo:             #DCE0E6;
+  --jl-white:            #FFFFFF;
+  --jl-graphite:         #333333;
+  --jl-floor:            #444444;
+  --jl-success:          #5CAE5E;
+  --jl-error:            #FF4440;
+
+  /* Semántica (oscuro por defecto) */
+  --jl-bg:               var(--jl-void);
+  --jl-surface:          var(--jl-abyss);
+  --jl-raised:           var(--jl-deep);
+  --jl-line:             rgba(157, 180, 236, 0.14);
+  --jl-text:             var(--jl-halo);
+  --jl-heading:          var(--jl-white);
+  --jl-muted:            #8E98B8;
+  --jl-accent:           var(--jl-periwinkle);
+  --jl-accent-strong:    var(--jl-lumen);
+  --jl-on-accent:        var(--jl-void);
+
+  /* Tipografía */
+  --jl-font-display:     "Encode Sans", "Encode Sans Semi Expanded", system-ui, sans-serif;
+  --jl-font-body:        "Encode Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --jl-font-mono:        "Source Code Pro", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --jl-stretch-display:  112.5%;
+  --jl-fs-xs:            0.75rem;
+  --jl-fs-sm:            0.875rem;
+  --jl-fs-base:          1rem;
+  --jl-fs-md:            1.125rem;
+  --jl-fs-lg:            1.5rem;
+  --jl-fs-xl:            1.875rem;
+  --jl-fs-2xl:           2.75rem;
+  --jl-fs-display:       5.125rem;
+
+  /* Espacio, forma y retícula */
+  --jl-sp-1:             0.25rem;
+  --jl-sp-2:             0.5rem;
+  --jl-sp-3:             0.75rem;
+  --jl-sp-4:             1rem;
+  --jl-sp-6:             1.5rem;
+  --jl-sp-8:             2rem;
+  --jl-sp-12:            3rem;
+  --jl-sp-16:            4rem;
+  --jl-sp-24:            6rem;
+  --jl-r-sm:             4px;
+  --jl-r-md:             8px;
+  --jl-r-lg:             14px;
+  --jl-r-pill:           999px;
+  --jl-grid-columns:     12;
+  --jl-grid-gutter:      24px;
+  --jl-grid-max:         1240px;
+  --jl-grid-margin:      clamp(16px, 5vw, 56px);
+
+  /* Luz y material */
+  --jl-point-light:      radial-gradient(closest-side, rgba(79, 107, 214, 0.55), rgba(34, 48, 96, 0.35) 48%, rgba(34, 48, 96, 0) 100%);
+  --jl-metal:            linear-gradient(180deg, #FFFFFF 0%, #DCE0E6 48%, #9DB4EC 100%);
+  --jl-shadow-glow:      0 0 0 1px rgba(157, 180, 236, 0.18), 0 8px 40px -8px rgba(79, 107, 214, 0.45);
+
+  /* Movimiento */
+  --jl-ease-out:         cubic-bezier(0.22, 1, 0.36, 1);
+  --jl-ease-float:       cubic-bezier(0.45, 0, 0.55, 1);
+  --jl-dur-fast:         150ms;
+  --jl-dur-base:         250ms;
+  --jl-dur-slow:         600ms;
+  --jl-dur-float:        4s;
+  color-scheme: dark;
+}
+
+/* Modo papel: data-theme="light" en <html> (brandbook) */
+[data-theme="light"] {
+  --jl-bg:               #F3F5FA;
+  --jl-surface:          #FFFFFF;
+  --jl-raised:           #E9EDF7;
+  --jl-line:             rgba(34, 48, 96, 0.14);
+  --jl-text:             #1E2747;
+  --jl-heading:          #0B1124;
+  --jl-muted:            #4E5878;
+  --jl-accent:           var(--jl-indigo);
+  --jl-accent-strong:    #3E5AC6;
+  --jl-on-accent:        #FFFFFF;
+  --jl-metal:            linear-gradient(180deg, #223060 0%, #3E5AC6 100%);
+  --jl-point-light:      radial-gradient(closest-side, rgba(157, 180, 236, 0.55), rgba(157, 180, 236, 0.18) 55%, rgba(157, 180, 236, 0) 100%);
+  color-scheme: light;
+}
+
+/* Aliases legacy de la app (mantenidos durante la migración) */
+:root {
+  --bg:             var(--jl-bg);
+  --surface:        var(--jl-surface);
+  --surface-hover:  var(--jl-deep);
+  --border:         var(--jl-line);
+  --text:           var(--jl-text);
+  --text-muted:     var(--jl-muted);
+  --accent:         var(--jl-accent);
+  --accent-strong:  var(--jl-accent-strong);
+  --danger:         var(--jl-error);
+  --radius:         var(--jl-r-md);
+  --font-sans:      var(--jl-font-body);
+  color-scheme: dark;
 }
 
 * {
@@ -52,18 +149,144 @@ html {
   background: var(--surface);
 }
 
+/* Base de marca */
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  line-height: 1.5;
+  background: var(--jl-bg);
+  color: var(--jl-text);
+  font: 400 var(--jl-fs-base)/1.7 var(--jl-font-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--jl-font-display);
+  font-stretch: var(--jl-stretch-display);
+  color: var(--jl-heading);
 }
 
 h1 {
+  font-weight: 700;
   font-size: 1.5rem;
-  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
   margin: 0 0 0.25rem;
+}
+
+code,
+time,
+.jl-mono {
+  font-family: var(--jl-font-mono);
+}
+
+:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 3px;
+}
+
+/* Utilidades de marca (brandbook) */
+.jl-container {
+  max-width: var(--jl-grid-max);
+  margin: 0 auto;
+  padding-inline: var(--jl-grid-margin);
+}
+
+.jl-card {
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-line);
+  border-radius: var(--jl-r-lg);
+  transition: transform var(--jl-dur-base) var(--jl-ease-out), box-shadow var(--jl-dur-base);
+}
+
+.jl-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--jl-shadow-glow);
+}
+
+.jl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--jl-r-md);
+  background: var(--jl-accent);
+  color: var(--jl-on-accent);
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font: inherit;
+  transition: transform var(--jl-dur-fast) var(--jl-ease-out), box-shadow var(--jl-dur-base);
+}
+
+.jl-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--jl-shadow-glow);
+}
+
+.jl-btn--ghost {
+  background: transparent;
+  color: var(--jl-heading);
+  border-color: var(--jl-line);
+}
+
+.jl-label {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--jl-muted);
+}
+
+.jl-section-title {
+  font-family: var(--jl-font-display);
+  font-stretch: var(--jl-stretch-display);
+  font-weight: 700;
+  font-size: var(--jl-fs-xl);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.jl-underscore::after {
+  content: "____________";
+  display: block;
+  font-family: var(--jl-font-mono);
+  font-weight: 400;
+  font-size: 0.5em;
+  line-height: 0.6;
+  color: var(--jl-accent-strong);
+}
+
+.jl-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.jl-glow::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: var(--jl-point-light);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.jl-metal-text {
+  background: var(--jl-metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.jl-reveal {
+  animation: jl-reveal var(--jl-dur-slow) var(--jl-ease-out) both;
+}
+
+@keyframes jl-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(4px);
+  }
 }
 
 .page-header {
@@ -137,12 +360,6 @@ h1 {
 .language-selector__select option {
   background: var(--surface);
   color: var(--text);
-}
-
-/* Foco de teclado siempre visible: no es opcional (accesibilidad). */
-:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 2px;
 }
 
 .app-status {
@@ -256,17 +473,20 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-line);
+  border-radius: var(--jl-r-lg);
+  color: var(--jl-text);
   padding: 0.75rem 1rem;
   font-size: 0.95rem;
   cursor: pointer;
   text-align: left;
+  transition: transform var(--jl-dur-base) var(--jl-ease-out), box-shadow var(--jl-dur-base);
 }
 .cv-list__open:hover {
-  background: var(--surface-hover);
+  background: var(--jl-raised);
+  transform: translateY(-2px);
+  box-shadow: var(--jl-shadow-glow);
 }
 
 .cv-list__version {
@@ -683,13 +903,37 @@ h1 {
 /* El preview del CV se pinta con los colores de la TEMPLATE, no del tema
    oscuro de la app: es un documento aparte, no parte de la interfaz. */
 .cv-preview {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.5rem;
 }
 
+/* Keywords ocultas insertadas al final del PDF (texto de la oferta y/o
+   keywords manuales). Se renderiza DENTRO del último .cv-preview__page (ver
+   CVPreview.tsx) para que no cree una página extra al imprimir: al estar
+   dentro de un page existente, simplemente ocupará el espacio de una línea
+   de 1px al final de ese page, sin forzar una página nueva.
+   font-size 1px, color transparente, overflow hidden y white-space nowrap
+   => invisible visualmente, pero su texto permanece en la capa de texto
+   del PDF para que lo lean los ATS sin afectar la composición visual ni
+   añadir páginas. */
+.cv-preview__hidden-keywords {
+  font-size: 1px;
+  line-height: 0.1;
+  color: transparent;
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  height: auto;
+}
+
 .cv-preview__page {
+  position: relative;
   width: 210mm;
   min-height: 297mm;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
@@ -1314,34 +1558,49 @@ button {
 }
 
 .primary-button {
-  background: var(--accent);
-  color: #06110f;
+  background: var(--jl-accent);
+  color: var(--jl-on-accent);
   border: none;
   padding: 0.55rem 1rem;
   font-weight: 600;
+  border-radius: var(--jl-r-md);
+  transition: transform var(--jl-dur-fast) var(--jl-ease-out), box-shadow var(--jl-dur-base);
 }
 .primary-button:hover {
-  background: var(--accent-strong);
+  background: var(--jl-accent-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--jl-shadow-glow);
 }
 
 .secondary-button {
   background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border);
+  color: var(--jl-heading);
+  border: 1px solid var(--jl-line);
   padding: 0.55rem 1rem;
+  border-radius: var(--jl-r-md);
 }
 .secondary-button:hover {
-  background: var(--surface-hover);
+  background: var(--jl-raised);
+  box-shadow: var(--jl-shadow-glow);
 }
 
 .link-button {
   background: none;
   border: none;
-  color: var(--accent-strong);
+  color: var(--jl-accent);
   padding: 0.25rem 0;
+  border-radius: var(--jl-r-sm);
+}
+.link-button:hover {
+  color: var(--jl-accent-strong);
+  text-decoration: underline;
 }
 .link-button--danger {
-  color: var(--danger);
+  color: var(--jl-error);
+}
+.link-button--danger:hover {
+  color: var(--jl-error);
+  text-decoration: underline;
 }
 .cv-composer__rename-button {
   margin-left: -0.5rem;

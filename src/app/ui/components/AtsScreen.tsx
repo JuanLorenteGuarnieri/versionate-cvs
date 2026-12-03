@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { AppDatabase } from "../../../domain/model/types.js";
 import { analyzeCv } from "../../../domain/ats/analyzeCv.js";
 import { compareWithJobDescription } from "../../../domain/ats/jobComparison.js";
@@ -23,26 +23,52 @@ const CATEGORY_KEYS: Record<ScoreCategory, string> = {
  * Fase 12 del plan (§20 del contexto): analizador ATS, completamente local
  * y sin IA. Toda la lógica (duplicados, contraste, tamaño de letra,
  * comparación de keywords) vive en src/domain/ats/ y tiene tests reales —
- * este componente solo la muestra y gestiona el textarea de la oferta.
+ * este componente solo la muestra y gestiona los textarea de la oferta y de
+ * las keywords manuales ocultas.
  */
 export function AtsScreen({
   db,
   cvVersionId,
+  appStore,
   onBack,
 }: {
   db: AppDatabase;
   cvVersionId: string;
+  appStore: { setCvMetadata(versionId: string, patch: unknown): void };
   onBack: () => void;
 }) {
   const { t } = useUILanguage();
-  const [jobDescription, setJobDescription] = useState(() => {
-    const version = db.cvVersions.find((v) => v.id === cvVersionId);
-    return extractStoredJobDescription(version?.metadata.notes) ?? "";
-  });
+  const version = db.cvVersions.find((v) => v.id === cvVersionId);
+  const [jobDescription, setJobDescription] = useState(
+    () =>
+      (version?.metadata.jobDescriptionText ??
+        extractStoredJobDescription(version?.metadata.notes)) ??
+      ""
+  );
+  const [manualHiddenKeywords, setManualHiddenKeywords] = useState(
+    () => version?.metadata.manualHiddenKeywords ?? ""
+  );
   const [wasAutoFilled] = useState(() => {
-    const version = db.cvVersions.find((v) => v.id === cvVersionId);
-    return extractStoredJobDescription(version?.metadata.notes) !== null;
+    return (
+      extractStoredJobDescription(version?.metadata.notes) !== null ||
+      !!version?.metadata.jobDescriptionText
+    );
   });
+
+  // Persiste el texto de la oferta y las keywords manuales ocultas en los
+  // metadatos de la versión para que no se pierdan al navegar lejos.
+  useEffect(() => {
+    appStore.setCvMetadata(cvVersionId, {
+      jobDescriptionText: jobDescription.trim() ? jobDescription : undefined,
+      manualHiddenKeywords: manualHiddenKeywords.trim() ? manualHiddenKeywords : undefined,
+    });
+  }, [appStore, cvVersionId, jobDescription, manualHiddenKeywords]);
+
+  const manualKeywordsArray = manualHiddenKeywords
+    .split(",")
+    .map((k) => k.trim())
+    .filter((k) => k.length > 0);
+
   const report = useMemo(() => analyzeCv(db, cvVersionId), [db, cvVersionId]);
   const comparison = useMemo(
     () => (jobDescription.trim() ? compareWithJobDescription(report.cvPlainText, jobDescription) : null),
@@ -209,6 +235,21 @@ export function AtsScreen({
           value={jobDescription}
           onChange={(e) => setJobDescription(e.target.value)}
         />
+        <div className="ats-keywords-manual">
+          <h3>{t("atsManualHiddenKeywordsHeading")}</h3>
+          <textarea
+            rows={4}
+            placeholder={t("atsManualHiddenKeywordsPlaceholder")}
+            value={manualHiddenKeywords}
+            onChange={(e) => setManualHiddenKeywords(e.target.value)}
+          />
+          <p className="ats-screen__hint">{t("atsManualHiddenKeywordsHint")}</p>
+          {manualKeywordsArray.length > 0 && (
+            <p className="ats-screen__hint">
+              {manualKeywordsArray.length} {t("atsManualHiddenKeywordsCount")}
+            </p>
+          )}
+        </div>
 
         {comparison && (
           <div className="ats-comparison">

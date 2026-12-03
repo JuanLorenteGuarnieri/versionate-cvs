@@ -1,4 +1,4 @@
-import type { AppDatabase, FieldDefinition, FieldValue, Template } from "../../domain/model/types.js";
+import type { AppDatabase, CVVersionMetadata, FieldDefinition, FieldValue, Template } from "../../domain/model/types.js";
 import type { Store } from "../../persistence/store.js";
 import { createInitialDatabase } from "../../domain/initialDatabase.js";
 import * as databaseDomain from "../../domain/database.js";
@@ -122,6 +122,8 @@ export interface AppStore {
   renameCvVersion(versionId: string, label: string): void;
   /** Idioma de visualización de esta versión (fechas + traducción de etiquetas de fábrica) — ver i18n.ts. No es un parámetro de template. */
   setCvDisplayLanguage(versionId: string, displayLanguage: string): void;
+  /** Guarda metadatos arbitrarios en una versión, fusionando con los existentes. */
+  setCvMetadata(versionId: string, patch: Partial<CVVersionMetadata>): void;
   trashCvVersion(versionId: string): void;
 
   // ---- Export/import de la base de datos completa ----
@@ -182,6 +184,7 @@ export function createAppStore(store: Store, autosaveDelayMs = 800): AppStore {
     }
     next = cvDomain.setCvMetadata(next, created.version.id, {
       notes: `${JOB_DESCRIPTION_NOTES_PREFIX}${params.jobDescriptionText}`,
+      jobDescriptionText: params.jobDescriptionText,
     });
     // Petición explícita: detectar el idioma de la oferta y fijarlo como
     // idioma de visualización del CV generado (fechas, "Present"/
@@ -377,6 +380,10 @@ export function createAppStore(store: Store, autosaveDelayMs = 800): AppStore {
 
     setCvDisplayLanguage(versionId, displayLanguage) {
       commit(cvDomain.setCvDisplayLanguage(requireDb(), versionId, displayLanguage));
+    },
+
+    setCvMetadata(versionId, patch) {
+      commit(cvDomain.setCvMetadata(requireDb(), versionId, patch));
     },
 
     trashCvVersion(versionId) {

@@ -232,6 +232,10 @@ export interface CVVersionMetadata {
   targetRole?: string;
   targetCompany?: string;
   notes?: string;
+  /** Texto de la oferta de trabajo pegado en la pantalla de análisis ATS, para poder recuperarlo si el usuario navega lejos y vuelve. */
+  jobDescriptionText?: string;
+  /** Keywords separadas por coma que se insertarán como texto invisible al final del documento al exportar a PDF. */
+  manualHiddenKeywords?: string;
 }
 
 export interface CVVersion {
